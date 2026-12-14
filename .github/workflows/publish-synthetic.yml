@@ -1,0 +1,57 @@
+name: Publish synthetic qualification release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: synthetic-qualification-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'julianomnunes/roteirizador-tmc-distribution'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out distribution metadata
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Build and sign synthetic-only package
+        env:
+          SIGNING_KEY_B64: ${{ secrets.MANIFEST_SIGNING_KEY_B64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SIGNING_KEY_B64"
+          mkdir -p "$RUNNER_TEMP/synthetic-release"
+          printf '%s' "$SIGNING_KEY_B64" | base64 --decode > "$RUNNER_TEMP/signing-key.pem"
+          chmod 600 "$RUNNER_TEMP/signing-key.pem"
+          tag="synthetic-qualification-$(date -u +%Y%m%d)-${GITHUB_RUN_NUMBER}"
+          python3 scripts/publish_synthetic.py --out "$RUNNER_TEMP/synthetic-release" \
+            --repository "$GITHUB_REPOSITORY" --tag "$tag" --private-key "$RUNNER_TEMP/signing-key.pem"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+        id: build
+
+      - name: Publish immutable synthetic prerelease and anonymous pointer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.build.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/synthetic-release"
+          gh release create "$TAG" "$dir/synthetic-package.zip" "$dir/manifest.json" \
+            "$dir/checksums.sha256" "$dir/materials-synthetic.zip" "$dir/release-notes-synthetic.md" \
+            --repo "$GITHUB_REPOSITORY" --prerelease --title "Synthetic qualification $TAG" \
+            --notes "Synthetic infrastructure qualification only; this is not a product release."
+          content="$(base64 -w0 "$dir/manifest.json")"
+          body="$(CONTENT="$content" python3 -c 'import json,os; print(json.dumps({"message":"chore: advance synthetic qualification pointer","content":os.environ["CONTENT"]}))')"
+          endpoint="repos/$GITHUB_REPOSITORY/contents/updates/qualification/latest.json"
+          current_sha="$(gh api "$endpoint" --jq '.sha' 2>/dev/null || true)"
+          if [[ -n "$current_sha" ]]; then body="$(BODY="$body" SHA="$current_sha" python3 -c 'import json,os; d=json.loads(os.environ["BODY"]); d["sha"]=os.environ["SHA"]; print(json.dumps(d))')"; fi
+          printf '%s' "$body" | gh api --method PUT "$endpoint" --input - >/dev/null
