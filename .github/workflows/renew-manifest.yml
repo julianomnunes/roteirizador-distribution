@@ -1,0 +1,124 @@
+name: Renew signed release manifest
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Release tag to renew
+        required: true
+        type: string
+  schedule:
+    - cron: '17 6 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: manifest-renewal-${{ github.event.release.tag_name || inputs.tag_name || 'latest' }}
+  cancel-in-progress: false
+
+jobs:
+  renew:
+    if: github.repository == 'julianomnunes/roteirizador-tmc-distribution'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out distribution metadata
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Select release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_TAG: ${{ github.event.release.tag_name || '' }}
+          INPUT_TAG: ${{ inputs.tag_name || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "release" ]]; then
+            tag="$EVENT_TAG"
+            force=true
+          elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            tag="$INPUT_TAG"
+            force=true
+          else
+            tag="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,publishedAt,isPrerelease,isDraft --jq '[.[] | select(.isPrerelease == false and .isDraft == false)] | sort_by(.publishedAt) | last | .tagName // empty')"
+            force=false
+          fi
+          if [[ -z "$tag" ]]; then
+            echo 'No stable release to renew.'
+            echo 'skip=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ ! "$tag" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,100}$ ]]; then
+            echo 'Invalid release tag.' >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "force=$force" >> "$GITHUB_OUTPUT"
+
+      - name: Download signed offer and release package
+        id: download
+        if: steps.release.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern manifest.json --dir "$RUNNER_TEMP"
+          asset="$(python3 -c 'import json,sys; from urllib.parse import urlsplit; print(urlsplit(json.load(open(sys.argv[1], encoding="utf-8"))["payload"]["url"]).path.rsplit("/",1)[-1])' "$RUNNER_TEMP/manifest.json")"
+          if [[ ! "$asset" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,180}$ ]]; then
+            echo 'Manifest asset name is invalid.' >&2
+            exit 1
+          fi
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$asset" --dir "$RUNNER_TEMP"
+          echo "asset=$asset" >> "$GITHUB_OUTPUT"
+
+      - name: Verify, renew, and sign
+        id: renew
+        if: steps.release.outputs.skip != 'true'
+        env:
+          SIGNING_KEY_B64: ${{ secrets.MANIFEST_SIGNING_KEY_B64 }}
+          TAG: ${{ steps.release.outputs.tag }}
+          ASSET: ${{ steps.download.outputs.asset }}
+          FORCE: ${{ steps.release.outputs.force }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SIGNING_KEY_B64"
+          printf '%s' "$SIGNING_KEY_B64" | base64 --decode > "$RUNNER_TEMP/signing-key.pem"
+          chmod 600 "$RUNNER_TEMP/signing-key.pem"
+          if [[ "$TAG" == synthetic-qualification-* ]]; then previous='updates/qualification/latest.json'; else channel="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1],encoding="utf-8"))["payload"]["channel"])' "$RUNNER_TEMP/manifest.json")"; case "$channel" in beta|stable) ;; *) echo 'Invalid channel.' >&2; exit 1 ;; esac; previous="updates/$channel/latest.json"; fi
+          args=(--manifest "$RUNNER_TEMP/manifest.json" --package "$RUNNER_TEMP/$ASSET"
+            --public-key keys/synthetic-ed25519.pub.pem --private-key "$RUNNER_TEMP/signing-key.pem"
+            --repository "$GITHUB_REPOSITORY" --tag "$TAG" --output "$RUNNER_TEMP/manifest-renewed.json"
+            --previous "$previous")
+          if [[ "$FORCE" == 'true' ]]; then args+=(--force); else args+=(--renew-within-days 7); fi
+          python3 scripts/renew_manifest.py "${args[@]}"
+          if [[ -f "$RUNNER_TEMP/manifest-renewed.json" ]]; then echo 'renewed=true' >> "$GITHUB_OUTPUT"; else echo 'renewed=false' >> "$GITHUB_OUTPUT"; fi
+
+      - name: Publish immutable renewal asset and advance anonymous manifest
+        if: steps.renew.outputs.renewed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+          CHANNEL: ${{ steps.renew.outputs.channel }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          name="manifest-renewal-${stamp}.json"
+          cp "$RUNNER_TEMP/manifest-renewed.json" "$RUNNER_TEMP/$name"
+          gh release upload "$TAG" "$RUNNER_TEMP/$name" --repo "$GITHUB_REPOSITORY"
+          if [[ "$TAG" == synthetic-qualification-* ]]; then path='updates/qualification/latest.json'; else path="updates/$CHANNEL/latest.json"; fi
+          endpoint="repos/$GITHUB_REPOSITORY/contents/$path"
+          content="$(base64 -w0 "$RUNNER_TEMP/manifest-renewed.json")"
+          body="$(CONTENT="$content" python3 -c 'import json,os; print(json.dumps({"message":"chore: renew signed distribution manifest","content":os.environ["CONTENT"]}))')"
+          current_sha="$(gh api "$endpoint" --jq '.sha' 2>/dev/null || true)"
+          if [[ -n "$current_sha" ]]; then body="$(BODY="$body" SHA="$current_sha" python3 -c 'import json,os; d=json.loads(os.environ["BODY"]); d["sha"]=os.environ["SHA"]; print(json.dumps(d))')"; fi
+          printf '%s' "$body" | gh api --method PUT "$endpoint" --input - >/dev/null
