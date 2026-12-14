@@ -33,17 +33,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT_TAG: ${{ github.event.client_payload.tag_name || '' }}
+          EVENT_PRODUCT: ${{ github.event.client_payload.product || '' }}
+          EVENT_CHANNEL: ${{ github.event.client_payload.channel || '' }}
+          EVENT_FORCE: ${{ github.event.client_payload.force || 'false' }}
           INPUT_TAG: ${{ inputs.tag_name || '' }}
         shell: bash
         run: |
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == "repository_dispatch" ]]; then
-            if [[ "${{ github.event.client_payload.product || '' }}" != 'synthetic-distribution' || "${{ github.event.client_payload.channel || '' }}" != 'qualification' ]]; then
+            if [[ "$EVENT_PRODUCT" != 'synthetic-distribution' || "$EVENT_CHANNEL" != 'qualification' ]]; then
               echo 'Only synthetic qualification renewals are accepted.' >&2
               exit 1
             fi
+            if [[ "$EVENT_FORCE" != 'true' && "$EVENT_FORCE" != 'false' ]]; then
+              echo 'Force must be a boolean.' >&2
+              exit 1
+            fi
             tag="$EVENT_TAG"
-            force=false
+            force="$EVENT_FORCE"
           elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
             tag="$INPUT_TAG"
             force=true
