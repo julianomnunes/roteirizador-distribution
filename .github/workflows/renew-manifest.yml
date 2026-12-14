@@ -50,6 +50,9 @@ jobs:
               exit 1
             fi
             tag="$EVENT_TAG"
+            if [[ -z "$tag" ]]; then
+              tag="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,publishedAt,isPrerelease,isDraft --jq '[.[] | select(.isPrerelease == true and .isDraft == false and (.tagName | startswith("synthetic-qualification-")))] | sort_by(.publishedAt) | last | .tagName // empty')"
+            fi
             force="$EVENT_FORCE"
           elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
             tag="$INPUT_TAG"
