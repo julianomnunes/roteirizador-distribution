@@ -63,7 +63,10 @@ def parse_envelope(path: Path) -> dict:
 
 
 def payload_asset(payload: dict, *, repository: str, tag: str) -> str:
-    if set(payload) != FIELDS or payload["product"] != "roteirizador-tmc" or payload["channel"] not in {"beta", "stable"}:
+    allowed_channels = {"beta", "stable"}
+    if tag.startswith("synthetic-qualification-"):
+        allowed_channels.add("qualification")
+    if set(payload) != FIELDS or payload["product"] != "roteirizador-tmc" or payload["channel"] not in allowed_channels:
         raise ValueError("manifest payload is incompatible")
     if not isinstance(payload["version"], str) or not isinstance(payload["notes"], str):
         raise ValueError("manifest version or notes are invalid")
