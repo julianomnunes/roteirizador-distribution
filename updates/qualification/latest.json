@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "product": "roteirizador-tmc",
+    "channel": "stable",
+    "version": "0.0.0",
+    "notes": "Synthetic infrastructure qualification only. Not a product offer.",
+    "url": "https://github.com/julianomnunes/roteirizador-tmc-distribution/releases/download/synthetic-qualification-20261214/synthetic-package.zip",
+    "sha256": "c0a4e64787a37a1794d9628a8fb35c25cf0dda0874a238dd74fd13867be53f6c",
+    "size": 221,
+    "published": 1797230167,
+    "expires": 1799822167
+  },
+  "signature": "agL7WFJvRU0l5CkXkYELLoTrfeYaxKQNNoNOk9iKSw7H1bsyDLIJI9pR4PIfnI9SFK1WWJvZaZhQIIwl3uZkCA=="
+}
