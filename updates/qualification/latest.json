@@ -1,14 +1,14 @@
 {
   "payload": {
-    "product": "roteirizador-tmc",
+    "product": "synthetic-distribution",
     "channel": "qualification",
     "version": "0.0.0",
     "notes": "Synthetic automated publication qualification only. Not a product offer.",
-    "url": "https://github.com/julianomnunes/roteirizador-tmc-distribution/releases/download/synthetic-qualification-20261214-1/synthetic-package.zip",
-    "sha256": "57abbf7c855198eeeecc0c20dad66eb46e2b31de6e869b2d50fc130c81f72fec",
+    "url": "https://github.com/julianomnunes/roteirizador-distribution/releases/download/synthetic-qualification-20261214-2/synthetic-package.zip",
+    "sha256": "ea5d1dbd2a2da93936ae4cc90eb480655937cf043a207cfc6af42bd7b47146c0",
     "size": 187,
-    "published": 1797231387,
-    "expires": 1799823387
+    "published": 1797261343,
+    "expires": 1797866143
   },
-  "signature": "3APfqrQDUEOy7dNtPvxG6k4aazGc46qp1W3eyAuEGFXv+yGPGBuN303TFAE2iVyUQfNyF8pnf+ThrIiD+YSaCg=="
+  "signature": "qh7QUXBYs5Z87kq/TMk44fGVl7JGPwTpqouTH31hzIuz3DxCtPJhrCAB3EXI+8Jl6dgncBi9u3p/OW+t6GQBBA=="
 }
