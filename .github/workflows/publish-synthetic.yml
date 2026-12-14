@@ -2,6 +2,8 @@ name: Publish synthetic qualification release
 
 on:
   workflow_dispatch:
+  repository_dispatch:
+    types: [publish-synthetic]
 
 permissions:
   contents: write
