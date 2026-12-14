@@ -32,7 +32,7 @@ def canonical(value: dict) -> bytes:
 
 
 def openssl_verify(public_key: Path, message: bytes, signature: bytes) -> None:
-    with tempfile.TemporaryDirectory(prefix="tmc-manifest-verify-") as folder:
+    with tempfile.TemporaryDirectory(prefix="distribution-manifest-verify-") as folder:
         root = Path(folder)
         (root / "canonical").write_bytes(message)
         (root / "signature").write_bytes(signature)
@@ -44,7 +44,7 @@ def openssl_verify(public_key: Path, message: bytes, signature: bytes) -> None:
 
 
 def openssl_sign(private_key: Path, message: bytes) -> bytes:
-    with tempfile.TemporaryDirectory(prefix="tmc-manifest-sign-") as folder:
+    with tempfile.TemporaryDirectory(prefix="distribution-manifest-sign-") as folder:
         root = Path(folder)
         (root / "canonical").write_bytes(message)
         subprocess.run(
@@ -62,11 +62,13 @@ def parse_envelope(path: Path) -> dict:
     return envelope
 
 
-def payload_asset(payload: dict, *, repository: str, tag: str) -> str:
+def payload_asset(payload: dict, *, repository: str, tag: str, expected_product: str) -> str:
     allowed_channels = {"beta", "stable"}
     if tag.startswith("synthetic-qualification-"):
         allowed_channels.add("qualification")
-    if set(payload) != FIELDS or payload["product"] != "roteirizador-tmc" or payload["channel"] not in allowed_channels:
+    if (set(payload) != FIELDS or payload["product"] != expected_product
+            or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", payload["product"])
+            or payload["channel"] not in allowed_channels):
         raise ValueError("manifest payload is incompatible")
     if not isinstance(payload["version"], str) or not isinstance(payload["notes"], str):
         raise ValueError("manifest version or notes are invalid")
@@ -107,6 +109,7 @@ def main() -> int:
     parser.add_argument("--private-key", type=Path, required=True)
     parser.add_argument("--repository", required=True)
     parser.add_argument("--tag", required=True)
+    parser.add_argument("--expected-product", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--previous", type=Path)
     parser.add_argument("--renew-within-days", type=int, default=0)
@@ -115,7 +118,7 @@ def main() -> int:
 
     current = parse_envelope(args.manifest)
     payload = current["payload"]
-    asset = payload_asset(payload, repository=args.repository, tag=args.tag)
+    asset = payload_asset(payload, repository=args.repository, tag=args.tag, expected_product=args.expected_product)
     signature = base64.b64decode(current["signature"], validate=True)
     openssl_verify(args.public_key, canonical(payload), signature)
     digest_state = hashlib.sha256()

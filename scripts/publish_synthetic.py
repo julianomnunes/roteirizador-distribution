@@ -21,7 +21,7 @@ def main() -> None:
     parser.add_argument("--tag", required=True)
     parser.add_argument("--private-key", type=Path, required=True)
     args = parser.parse_args()
-    if args.repository != "julianomnunes/roteirizador-tmc-distribution" or not args.tag.startswith("synthetic-qualification-"):
+    if args.repository != "julianomnunes/roteirizador-distribution" or not args.tag.startswith("synthetic-qualification-"):
         raise SystemExit("Synthetic publisher is restricted to the qualification repository and tags.")
     args.out.mkdir(parents=True, exist_ok=True)
     package = args.out / "synthetic-package.zip"
@@ -37,7 +37,7 @@ def main() -> None:
             archive.writestr(name, body)
     now = int(time.time())
     payload = {
-        "product": "roteirizador-tmc", "channel": "qualification", "version": "0.0.0",
+        "product": "synthetic-distribution", "channel": "qualification", "version": "0.0.0",
         "notes": "Synthetic automated publication qualification only. Not a product offer.",
         "url": f"https://github.com/{args.repository}/releases/download/{args.tag}/{package.name}",
         "sha256": hashlib.sha256(package.read_bytes()).hexdigest(), "size": package.stat().st_size,

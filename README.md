@@ -1,9 +1,11 @@
-# Roteirizador TMC distribution repository
+# Distribution repository
 
-This public repository is reserved for approved release files, signed update manifests, checksums, release notes, manuals, and required notices. It does not contain the proprietary application source.
+This public repository stores approved release assets, signed update manifests, checksums, release notes, manuals, and required notices. It never contains proprietary application source.
 
-The `synthetic-qualification-20261214` prerelease is an infrastructure test only. Its package and document placeholders contain synthetic material and are not product releases. The client application and its update origins have not been changed to use this repository.
+The `synthetic-qualification-*` prereleases are infrastructure tests only. Packages and document placeholders contain synthetic material and are not product releases. The application and its update origins have not been changed to use this repository.
 
-`publish-synthetic.yml` can create a new synthetic qualification prerelease on manual dispatch. `renew-manifest.yml` runs daily and on release/dispatch, but rejects non-synthetic tags and only advances the `qualification` pointer. Both workflows use the synthetic Ed25519 key and the repository-scoped ephemeral `GITHUB_TOKEN`; they are not connected to the private source repository or the product signing key.
+`publish-synthetic.yml` publishes only synthetic qualification assets. `renew-manifest.yml` can be triggered manually or by the private automation using `repository_dispatch`; it accepts only the synthetic qualification channel and signing key. No scheduled workflow runs in this public repository. The daily trigger belongs to the private source repository because GitHub may disable schedules in public repositories after 60 days without activity.
 
-Release assets are immutable and identified by their release tag and content hash. The current anonymous offer is stored under `updates/<channel>/latest.json`; scheduled automation validates the existing signature and package hash before it renews an offer, then publishes a new, uniquely named manifest asset and advances that pointer. The signing key is supplied only through a GitHub Actions secret. The public key in `keys/` is synthetic and must never be used for product releases.
+Release assets are immutable and identified by tag and content hash. The anonymous pointer is `updates/<channel>/latest.json`. Product signing keys and proprietary source remain in the private repository; the synthetic public key under `keys/` is never used for product releases.
+
+Historic signed manifests are preserved as issued. Their old repository URLs redirect after the native repository rename; the current pointer and all new assets use this repository name.
