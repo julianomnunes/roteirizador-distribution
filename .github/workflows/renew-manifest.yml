@@ -46,7 +46,7 @@ jobs:
             tag="$INPUT_TAG"
             force=true
           else
-            tag="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,publishedAt,isPrerelease,isDraft --jq '[.[] | select(.isPrerelease == false and .isDraft == false)] | sort_by(.publishedAt) | last | .tagName // empty')"
+            tag="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,publishedAt,isPrerelease,isDraft --jq '[.[] | select(.isPrerelease == true and .isDraft == false and (.tagName | startswith("synthetic-qualification-")))] | sort_by(.publishedAt) | last | .tagName // empty')"
             force=false
           fi
           if [[ -z "$tag" ]]; then
@@ -54,10 +54,12 @@ jobs:
             echo 'skip=true' >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if [[ ! "$tag" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,100}$ ]]; then
-            echo 'Invalid release tag.' >&2
+          if [[ ! "$tag" =~ ^synthetic-qualification-[0-9]{8}$ ]]; then
+            echo 'Only synthetic qualification tags may use this workflow.' >&2
             exit 1
           fi
+          prerelease="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isPrerelease --jq '.isPrerelease')"
+          if [[ "$prerelease" != true ]]; then echo 'Synthetic qualification release must remain a prerelease.' >&2; exit 1; fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "force=$force" >> "$GITHUB_OUTPUT"
 
@@ -93,13 +95,16 @@ jobs:
           test -n "$SIGNING_KEY_B64"
           printf '%s' "$SIGNING_KEY_B64" | base64 --decode > "$RUNNER_TEMP/signing-key.pem"
           chmod 600 "$RUNNER_TEMP/signing-key.pem"
-          if [[ "$TAG" == synthetic-qualification-* ]]; then previous='updates/qualification/latest.json'; else channel="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1],encoding="utf-8"))["payload"]["channel"])' "$RUNNER_TEMP/manifest.json")"; case "$channel" in beta|stable) ;; *) echo 'Invalid channel.' >&2; exit 1 ;; esac; previous="updates/$channel/latest.json"; fi
+          channel="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1],encoding="utf-8"))["payload"]["channel"])' "$RUNNER_TEMP/manifest.json")"
+          if [[ "$channel" != qualification ]]; then echo 'Only synthetic qualification manifests may be renewed here.' >&2; exit 1; fi
+          previous='updates/qualification/latest.json'
           args=(--manifest "$RUNNER_TEMP/manifest.json" --package "$RUNNER_TEMP/$ASSET"
             --public-key keys/synthetic-ed25519.pub.pem --private-key "$RUNNER_TEMP/signing-key.pem"
             --repository "$GITHUB_REPOSITORY" --tag "$TAG" --output "$RUNNER_TEMP/manifest-renewed.json"
             --previous "$previous")
           if [[ "$FORCE" == 'true' ]]; then args+=(--force); else args+=(--renew-within-days 7); fi
           python3 scripts/renew_manifest.py "${args[@]}"
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
           if [[ -f "$RUNNER_TEMP/manifest-renewed.json" ]]; then echo 'renewed=true' >> "$GITHUB_OUTPUT"; else echo 'renewed=false' >> "$GITHUB_OUTPUT"; fi
 
       - name: Publish immutable renewal asset and advance anonymous manifest
