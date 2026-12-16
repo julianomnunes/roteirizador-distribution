@@ -1,17 +1,17 @@
 {
   "payload": {
     "channel": "beta",
-    "executable_sha256": "1bdd2a1f1078211d030e46d707e869181e572289f3ca242164421412ac472bb3",
-    "expires": 1799955389,
+    "executable_sha256": "b8adf04e1085d7af6c22d5f67a79c0f7b0b7836d4b6e1f496e636f22ed24e3b0",
+    "expires": 1800039779,
     "format": 1,
-    "notes": "Novidades desta atualiza\u00e7\u00e3o\nO Roteirizador ganhou novos recursos para facilitar a organiza\u00e7\u00e3o dos roteiros e agilizar a decupagem dos seus materiais.\nMais liberdade para organizar suas reportagens\nAgora voc\u00ea pode mudar a posi\u00e7\u00e3o dos marcadores do roteiro simplesmente arrastando-os pelo \u00edcone de seis pontos ao lado de cada marcador. Os textos e as m\u00eddias associadas acompanham a movimenta\u00e7\u00e3o.\nMais flexibilidade na organiza\u00e7\u00e3o de programas\nAl\u00e9m de reorganizar blocos inteiros, voc\u00ea pode movimentar marcadores e cenas, inclusive transferindo cenas de um bloco para outro. Assim, fica mais f\u00e1cil experimentar diferentes estruturas para o seu programa sem precisar reconstruir o roteiro.\nIdentifique rapidamente os materiais j\u00e1 transcritos\nNa caixa de Materiais, os \u00edcones de \u00e1udio e v\u00eddeo ficam azuis quando a transcri\u00e7\u00e3o est\u00e1 conclu\u00edda. Voc\u00ea pode identificar de imediato quais materiais j\u00e1 foram transcritos e quais ainda precisam de aten\u00e7\u00e3o, sem abrir a janela de transcri\u00e7\u00e3o de cada um.\nSele\u00e7\u00e3o mais f\u00e1cil de visualizar\nO destaque dos elementos selecionados no roteiro ficou mais percept\u00edvel, facilitando a edi\u00e7\u00e3o e a organiza\u00e7\u00e3o do conte\u00fado sem prejudicar a leitura dos textos.\n",
+    "notes": "Corre\u00e7\u00e3o na exporta\u00e7\u00e3o XML para o Premiere\nOs cortes passam a manter corretamente a posi\u00e7\u00e3o na m\u00eddia de origem quando a taxa de quadros da sequ\u00eancia difere da taxa do v\u00eddeo.",
     "product": "roteirizador-tmc",
-    "published": 1797363389,
-    "revision": 1,
-    "sha256": "6399e1acba2932a2c273598b099145e257f5752d6438be7b9fdac02e743394b7",
-    "size": 457441977,
-    "url": "https://github.com/julianomnunes/roteirizador-distribution/releases/download/v1.0.1-r1/Roteirizador-1.0.1-r1-6399e1acba2932a2-x64.exe",
+    "published": 1797447779,
+    "revision": 2,
+    "sha256": "40d397305a4fe604649351d68d8e4117f3d9469e2556b9fbabe2cbea691aa12b",
+    "size": 457422175,
+    "url": "https://github.com/julianomnunes/roteirizador-distribution/releases/download/v1.0.1-r2/Roteirizador-1.0.1-r2-40d397305a4fe604-x64.exe",
     "version": "1.0.1"
   },
-  "signature": "10zmtqZmiCRbxjbq1P9dMD4C6Ho2/tuFyPWE50HzMzTDoyJxHMGEz5ckA6MmL9kI2yaTAx3nu0LtE6JDje5WCw=="
+  "signature": "xA/aL6JfphVzXjfg2TC7FZsW25lm4xR7KFiKuUrZfZfvPgdLj+WIR5UXjhuDkl3tmN16JSdW+WA15gjMEMm6Cw=="
 }
