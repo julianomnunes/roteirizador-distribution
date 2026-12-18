@@ -1,0 +1,14 @@
+{
+  "payload": {
+    "channel": "beta",
+    "expires": 1800224976,
+    "notes": "",
+    "product": "roteirizador-tmc",
+    "published": 1797632976,
+    "sha256": "8e2cb13935d4aa948d25ce916d663d2a86126e57af98ff1362f606adf761775a",
+    "size": 457439339,
+    "url": "https://github.com/julianomnunes/roteirizador-distribution/releases/download/v1.0.1-r3/Roteirizador-1.0.1-r3-8e2cb13935d4aa94-x64.exe",
+    "version": "1.0.1"
+  },
+  "signature": "gHC9JIUCzNkqOp3MNv8ZP+dMFKgdRnm+hMgi63aaBzxMUAxQiUJRpkIUQEBf+Z8FPf/k4bHhvgdVFT+Wj6DmDA=="
+}
