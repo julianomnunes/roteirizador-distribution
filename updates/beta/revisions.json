@@ -1,17 +1,17 @@
 {
   "payload": {
     "channel": "beta",
-    "executable_sha256": "744799f1dad0da68adf44750266bb1b2d9f58f940d81a6aa4d17e35a9170453a",
-    "expires": 1800224976,
+    "executable_sha256": "4342a9cf738b227b1e11cb10e49a1b1c4ebf943343cf1335680d6a0dc6146227",
+    "expires": 1800379169,
     "format": 1,
     "notes": "",
     "product": "roteirizador-tmc",
-    "published": 1797632976,
-    "revision": 3,
-    "sha256": "8e2cb13935d4aa948d25ce916d663d2a86126e57af98ff1362f606adf761775a",
-    "size": 457439339,
-    "url": "https://github.com/julianomnunes/roteirizador-distribution/releases/download/v1.0.1-r3/Roteirizador-1.0.1-r3-8e2cb13935d4aa94-x64.exe",
-    "version": "1.0.1"
+    "published": 1797787169,
+    "revision": 0,
+    "sha256": "9495fda5ea728fec4ffe5317e5b149300efc21a81ce05d523d8a1d17fd6251ca",
+    "size": 457767414,
+    "url": "https://github.com/julianomnunes/roteirizador-distribution/releases/download/v1.2.0-r0/Roteirizador-1.2.0-r0-9495fda5ea728fec-x64.exe",
+    "version": "1.2.0"
   },
-  "signature": "CQ0wTpaZx7boCKfhYPmZX4+LS4MUNXfRxVLzjr/uWp7crLQsNrgziBssqqYHqFP4EbWyN2J3jyY7N/8pMVF1BQ=="
+  "signature": "WcDcbqsI4+25QMwFc69vOS89E3efvyOThPuBwBDiamqHhjtD2BzVXTgx34tzFCIsQveYTdF7fqs7n2YfK2liDA=="
 }
