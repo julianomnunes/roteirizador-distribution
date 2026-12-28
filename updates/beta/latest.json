@@ -1,14 +1,14 @@
 {
   "payload": {
     "channel": "beta",
-    "expires": 1800717482,
+    "expires": 1801009405,
     "notes": "",
     "product": "roteirizador-tmc",
-    "published": 1798125482,
-    "sha256": "f6805bf5915e4ab88088ddaf14ce7faf6ef1fa15e1972c45c6e4a096d4b7fcd7",
-    "size": 457860701,
-    "url": "https://github.com/julianomnunes/roteirizador-distribution/releases/download/v1.2.1-r0/Roteirizador-1.2.1-r0-f6805bf5915e4ab8-x64.exe",
-    "version": "1.2.1"
+    "published": 1798417405,
+    "sha256": "6d64e094d67b09b86d88c8c33d5502500d3d2612017e57be334a434ac3d00d62",
+    "size": 457875601,
+    "url": "https://github.com/julianomnunes/roteirizador-distribution/releases/download/v1.2.2-r0/Roteirizador-1.2.2-r0-6d64e094d67b09b8-x64.exe",
+    "version": "1.2.2"
   },
-  "signature": "SSNBuCd/kI/eTo7bv+YLSN4TuUtfSExAtn8Mm3MSvUfiaSnkwWtVTQQIsp6pta1xqd4FE0lZFDteYK7ZxXohDQ=="
+  "signature": "jCLK2WSXSSJ4K2Fg3u/F3tE4gJzFhfUBZsQEGcX6n3y7q88Eaf2tXC58DzJaM/f3eQxykpXtxSjPX9pyMn3MAQ=="
 }
